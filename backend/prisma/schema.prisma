@@ -20,8 +20,8 @@ model User {
   comments     Comment[]
 
   reel         Reel[]
-  likes     ReelLike[]
-  comments  ReelComment[]
+  reelLikes    ReelLike[]
+  reelComments  ReelComment[]
 
   sentRequests     FriendRequest[] @relation("Sent")
   receivedRequests FriendRequest[] @relation("Received")
