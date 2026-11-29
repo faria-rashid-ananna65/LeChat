@@ -98,7 +98,7 @@ export const getUserProfile = async (req: Request, res: Response) => {
         id: true,
         name: true,
         email: true,
-        avatar: true,
+        image: true,
         createdAt: true,
         updatedAt: true,
       },
