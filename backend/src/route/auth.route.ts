@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from "express";
-import { registerUser, loginUser, getUserProfile } from "../controller/auth.js";
+import { registerUser, loginUser, getUserProfile, updateUserProfile } from "../controller/auth.js";
 import { validate } from "../middleware/validation.middleware.js";
 import { registerSchema, loginSchema } from "../lib/validation.js";
 import { authMiddleware } from "../middleware/auth.middleware.js";
@@ -19,6 +19,8 @@ router.post("/logout", authMiddleware, async (req: Request, res: Response) => {
 });
 
 // GET - Get current user profile
-router.get("/me", authMiddleware, getUserProfile);
+router.get("/profile", authMiddleware, getUserProfile);
+
+router.put("/update", authMiddleware, updateUserProfile);
 
 export default router;

@@ -113,3 +113,96 @@ export const getUserProfile = async (req: Request, res: Response) => {
     return res.status(500).json({ message: "Failed to fetch user profile" });
   }
 };
+
+// UPDATE USER PROFILE (Name, Username, Image, Password)
+export const updateUserProfile = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.userId || req.user?.id;
+    const { name, username, image, currentPassword, newPassword } = req.body;
+
+    if (!userId) {
+      res.status(401).json({ message: "Unauthorized" });
+      return;
+    }
+
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      res.status(404).json({ message: "User not found" });
+      return;
+    }
+
+    const updateData: {
+      name?: string;
+      username?: string;
+      image?: string;
+      password?: string;
+    } = {};
+
+    // 1. Name update
+    if (name && String(name).trim()) {
+      updateData.name = String(name).trim();
+    }
+
+    // 2. Username update (check if already taken by someone else)
+    if (username && String(username).trim() && username !== user.username) {
+      const cleanUsername = String(username).trim().toLowerCase();
+      const existingUser = await prisma.user.findUnique({
+        where: { username: cleanUsername },
+      });
+
+      if (existingUser && existingUser.id !== userId) {
+        res.status(400).json({ message: "Username is already taken" });
+        return;
+      }
+      updateData.username = cleanUsername;
+    }
+
+    // 3. Image URL update (from ImageKit)
+    if (image) {
+      updateData.image = String(image);
+    }
+
+    // 4. Password change
+    if (newPassword) {
+      if (!currentPassword) {
+        res.status(400).json({ message: "Current password is required" });
+        return;
+      }
+
+      if (String(newPassword).length < 6) {
+        res.status(400).json({ message: "New password must be at least 6 characters" });
+        return;
+      }
+
+      const isMatch = await bcrypt.compare(String(currentPassword), user.password);
+      if (!isMatch) {
+        res.status(400).json({ message: "Current password is incorrect" });
+        return;
+      }
+
+      updateData.password = await bcrypt.hash(String(newPassword), 10);
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id: userId },
+      data: updateData,
+      select: {
+        id: true,
+        name: true,
+        username: true,
+        email: true,
+        image: true,
+        updatedAt: true,
+      },
+    });
+
+    res.json({
+      message: "Profile updated successfully",
+      user: updatedUser,
+    });
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: "Failed to update profile" });
+  }
+};
+
