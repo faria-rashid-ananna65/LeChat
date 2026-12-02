@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import api from "@/app/lib/axios";
-import UserSearch from "../component/UserSearch";
 import PendingRequests, {
   type FriendRequestItem,
 } from "../component/PendingRequests";
@@ -64,7 +63,7 @@ export default function ConnectPage() {
                 href="/"
                 className="text-sm text-slate-400 hover:text-white transition"
               >
-                ← Home
+                Home
               </Link>
               <span className="text-slate-700">/</span>
               <h1 className="text-2xl font-bold tracking-tight">Find Friends</h1>
@@ -72,11 +71,6 @@ export default function ConnectPage() {
             <p className="text-sm text-slate-400 mt-1">
               Find people, manage requests, and grow your circle
             </p>
-          </div>
-
-          {/* Search Bar on Top */}
-          <div className="w-full sm:w-80">
-            <UserSearch />
           </div>
         </header>
 

@@ -41,16 +41,28 @@ export default function UserSearch() {
   }, [query]);
 
   return (
-    <div className="relative w-full max-w-md">
+    <div className="relative w-full max-w-md mx-auto">
       {/* Search Input */}
       <div className="relative flex items-center">
+        <svg
+          className="w-5 h-5 text-slate-400 absolute left-4 pointer-events-none"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          viewBox="0 0 24 24"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path strokeLinecap="round" d="M20 20l-3.5-3.5" />
+        </svg>
+
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search users..."
-          className="w-full rounded-full bg-slate-900/90 border border-slate-800 px-5 py-2.5 pr-12 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 transition"
+          className="w-full rounded-full bg-slate-900/90 border border-slate-800 pl-11 pr-12 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 transition"
         />
+
         {query && (
           <button
             type="button"
