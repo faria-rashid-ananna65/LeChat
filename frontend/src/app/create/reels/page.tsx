@@ -12,6 +12,7 @@ export default function CreateReelPage() {
   const [caption, setCaption] = useState("");
   const [selectedVideo, setSelectedVideo] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [duration, setDuration] = useState<number>(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -19,13 +20,35 @@ export default function CreateReelPage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setSelectedVideo(file);
-    setPreviewUrl(URL.createObjectURL(file));
+    setError("");
+    const objectUrl = URL.createObjectURL(file);
+
+    // Check video duration before allowing selection
+    const tempVideo = document.createElement("video");
+    tempVideo.preload = "metadata";
+    tempVideo.src = objectUrl;
+
+    tempVideo.onloadedmetadata = () => {
+      if (tempVideo.duration > 60) {
+        URL.revokeObjectURL(objectUrl);
+        setSelectedVideo(null);
+        setPreviewUrl(null);
+        setDuration(0);
+        setError("Reel video must be 1 minute (60 seconds) or shorter.");
+        return;
+      }
+
+      setDuration(Math.round(tempVideo.duration));
+      setSelectedVideo(file);
+      setPreviewUrl(objectUrl);
+    };
   };
 
   const handleRemoveVideo = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
     setSelectedVideo(null);
     setPreviewUrl(null);
+    setDuration(0);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -37,10 +60,14 @@ export default function CreateReelPage() {
       return;
     }
 
+    if (duration > 60) {
+      setError("Reel video must be 1 minute (60 seconds) or shorter.");
+      return;
+    }
+
     setLoading(true);
 
     try {
-      // 1. Get ImageKit auth parameters & upload video
       const { data: authParams } = await api.get("/imagekit/auth");
 
       const uploadRes = await upload({
@@ -57,7 +84,6 @@ export default function CreateReelPage() {
         throw new Error("Video upload failed");
       }
 
-      // 2. Send video URL & optional caption to POST /api/reels
       await api.post("/reels", {
         video: uploadRes.url,
         ...(caption.trim() ? { caption: caption.trim() } : {}),
@@ -84,14 +110,13 @@ export default function CreateReelPage() {
   return (
     <div className="min-h-dvh w-full bg-linear-to-br from-slate-950 via-slate-900 to-indigo-950 text-white px-4 py-8 pb-24 md:pb-8 md:pl-24 lg:pl-64 flex items-center justify-center">
       <div className="w-full max-w-lg rounded-3xl border border-slate-800/80 bg-slate-900/85 p-6 sm:p-8 shadow-2xl backdrop-blur-md">
-        {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
               Upload Reel
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Share a short video moment
+              Max duration: 1 minute (60s)
             </p>
           </div>
 
@@ -103,23 +128,29 @@ export default function CreateReelPage() {
           </Link>
         </div>
 
-        {/* Error Alert */}
         {error && (
           <div className="mb-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs sm:text-sm text-red-400">
             {error}
           </div>
         )}
 
-        {/* Reel Form */}
         <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Video Picker or Preview */}
           {previewUrl ? (
             <div className="relative rounded-2xl overflow-hidden border border-slate-800 bg-black">
               <video
                 src={previewUrl}
                 controls
+                onTimeUpdate={(e) => {
+                  if (e.currentTarget.currentTime >= 60) {
+                    e.currentTarget.pause();
+                    e.currentTarget.currentTime = 0;
+                  }
+                }}
                 className="w-full max-h-80 object-contain mx-auto"
               />
+              <span className="absolute top-3 left-3 rounded-full bg-slate-950/85 px-2.5 py-1 text-[11px] font-medium text-emerald-400 border border-slate-800">
+                {duration}s / 60s
+              </span>
               <button
                 type="button"
                 onClick={handleRemoveVideo}
@@ -145,10 +176,10 @@ export default function CreateReelPage() {
                 />
               </svg>
               <span className="text-sm font-medium text-slate-200">
-                Select a video
+                Select a video (max 1 min)
               </span>
               <span className="text-xs text-slate-500 mt-1">
-                MP4, WebM, or MOV
+                MP4, WebM, or MOV • Up to 60 seconds
               </span>
               <input
                 type="file"
@@ -159,7 +190,6 @@ export default function CreateReelPage() {
             </label>
           )}
 
-          {/* Optional Caption */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <label
@@ -184,7 +214,6 @@ export default function CreateReelPage() {
             />
           </div>
 
-          {/* Submit Button */}
           <button
             type="submit"
             disabled={loading || !selectedVideo}
