@@ -116,7 +116,7 @@ export default function Navbar() {
             onClick={() => setAddMenuOpen((prev) => !prev)}
             aria-label="Create post or reel"
             className={`w-full flex items-center justify-center lg:justify-start gap-3.5 rounded-xl p-2.5 md:px-3.5 md:py-3 transition cursor-pointer ${
-              addMenuOpen || pathname === "/posts/create" || pathname === "/reels/create"
+              addMenuOpen || pathname === "/create/posts" || pathname === "/reels/create"
                 ? "bg-indigo-600 text-white font-semibold shadow-lg shadow-indigo-600/25"
                 : "text-slate-300 hover:bg-slate-900 hover:text-white"
             }`}
@@ -131,7 +131,7 @@ export default function Navbar() {
           {addMenuOpen && (
             <div className="absolute bottom-14 left-1/2 -translate-x-1/2 md:bottom-auto md:top-0 md:left-full md:translate-x-2 w-48 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-1.5 z-50">
               <Link
-                href="/posts/create"
+                href="/create/posts"
                 onClick={() => setAddMenuOpen(false)}
                 className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 hover:bg-slate-800 hover:text-white transition"
               >
@@ -144,7 +144,7 @@ export default function Navbar() {
               </Link>
 
               <Link
-                href="/reels/create"
+                href="/create/reels"
                 onClick={() => setAddMenuOpen(false)}
                 className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 hover:bg-slate-800 hover:text-white transition"
               >
