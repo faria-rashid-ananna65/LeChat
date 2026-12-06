@@ -1,9 +1,8 @@
 import { Request, Response } from "express";
-import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { generateToken } from "../utils/jwt.js";
+import prisma from "../config/prisma.js";
 
-const prisma = new PrismaClient();
 
 // 1. Register User
 export const registerUser = async (req: Request, res: Response) => {

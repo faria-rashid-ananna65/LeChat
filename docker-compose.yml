@@ -1,4 +1,5 @@
 services:
+  # 1. POSTGRESQL
   db:
     image: postgres:16
     container_name: realtime_chat
@@ -14,11 +15,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-volumes:
-  postgres_data:
-
-
-# 2. REDIS
+  # 2. REDIS
   redis:
     image: redis:7-alpine
     container_name: lechat_redis
@@ -29,3 +26,7 @@ volumes:
       - "${REDIS_PORT:-6379}:6379"
     volumes:
       - redis_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:

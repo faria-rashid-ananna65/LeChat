@@ -1,9 +1,8 @@
 import { type Request, type Response } from "express";
-import { PrismaClient } from "@prisma/client";
 import redis from "../config/redis.js";
 import { type AuthRequest } from "../middleware/auth.middleware.js";
+import prisma from "../config/prisma.js";
 
-const prisma = new PrismaClient();
 
 // 1. SEARCH - Search users by name
 export const searchUsers = async (req: Request, res: Response) => {

@@ -1,7 +1,6 @@
 import { type Request, type Response } from "express";
-import { PrismaClient } from "@prisma/client";
+import prisma from "../config/prisma.js";
 
-const prisma = new PrismaClient();
 
 // 1. CREATE POST
 export const createPost = async (req: Request, res: Response) => {

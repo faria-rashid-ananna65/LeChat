@@ -1,7 +1,7 @@
 import { type Request, type Response } from "express";
-import { PrismaClient } from "@prisma/client";
 
-const prisma = new PrismaClient();
+import prisma from "../config/prisma.js";
+
 
 // 1. CREATE REEL (Receives ImageKit video URL & optional caption)
 export const createReel = async (req: Request, res: Response) => {
