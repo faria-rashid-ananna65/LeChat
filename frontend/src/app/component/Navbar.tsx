@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Logo from "@/app/component/Logo";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -28,7 +29,7 @@ export default function Navbar() {
   const navItems = [
     {
       label: "Home",
-      href: "/post",
+      href: "/",
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
@@ -78,16 +79,15 @@ export default function Navbar() {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 border-t border-slate-800 backdrop-blur-md md:top-0 md:bottom-0 md:right-auto md:w-20 lg:w-60 md:border-t-0 md:border-r md:flex md:flex-col md:justify-between md:px-3 md:py-6">
+        <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 border-t border-slate-800 backdrop-blur-md md:top-0 md:bottom-0 md:right-auto md:w-20 lg:w-60 md:border-t-0 md:border-r md:flex md:flex-col md:justify-between md:px-3 md:py-6">
       {/* Brand Logo (Desktop Only) */}
-      <div className="hidden md:flex items-center gap-3 px-3 mb-6">
-        <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-white shrink-0">
-          LC
-        </div>
+      <Link href="/" className="hidden md:flex items-center gap-2.5 px-2 mb-6">
+        <Logo className="w-11 h-11 shrink-0" />
         <span className="hidden lg:block text-xl font-bold text-white tracking-tight">
           LeChat
         </span>
-      </div>
+      </Link>
+
 
       {/* Navigation Links + Add (+) Trigger */}
       <div className="flex items-center justify-around py-2 md:flex-col md:items-stretch md:justify-start md:gap-2 md:flex-1">

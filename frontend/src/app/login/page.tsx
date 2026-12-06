@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import api from "@/app/lib/axios";
+import Logo from "@/app/component/Logo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -55,7 +56,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-dvh flex items-center justify-center overflow-hidden bg-slate-950 px-4 py-8 sm:px-6">
+    <div className="relative w-full min-h-dvh flex items-center justify-center overflow-hidden bg-slate-950 px-4 py-8 sm:px-6">
       {/* Subtle Ambient Background Glow */}
       <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-indigo-600/20 blur-3xl sm:h-96 sm:w-96" />
       <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-purple-600/15 blur-3xl sm:h-96 sm:w-96" />
@@ -64,8 +65,8 @@ export default function LoginPage() {
       <div className="relative w-full max-w-md rounded-3xl border border-slate-800/80 bg-slate-900/75 p-6 shadow-2xl shadow-black/50 backdrop-blur-xl sm:p-9">
         {/* Brand Header */}
         <div className="text-center mb-7 sm:mb-8">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-linear-to-tr from-indigo-600 to-purple-500 text-lg font-bold text-white shadow-lg shadow-indigo-600/30 sm:h-14 sm:w-14 sm:text-xl">
-            LC
+          <div className="flex justify-center mb-3">
+            <Logo className="w-16 h-16 sm:w-20 sm:h-20" />
           </div>
           <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
             Welcome back to LeChat
@@ -98,7 +99,7 @@ export default function LoginPage() {
           <div>
             <label
               htmlFor="email"
-              className="block text-xs font-medium text-slate-300 mb-1.5 sm:text-sm"
+              className="block text-xs font-medium text-slate-300 mb-1.2 sm:text-sm"
             >
               Email Address
             </label>
@@ -155,7 +156,7 @@ export default function LoginPage() {
                 placeholder="Enter your password"
                 value={formData.password}
                 onChange={handleChange}
-                className="w-full rounded-xl border border-slate-800 bg-slate-950/60 pl-10 pr-11 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition sm:pl-11 sm:py-3"
+                className="w-full rounded-xl border border-slate-800 bg-slate-950/60 pl-10 pr-11 py-2.2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition sm:pl-11 sm:py-2.5 "
               />
               <button
                 type="button"

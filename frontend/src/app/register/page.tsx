@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import api from "@/app/lib/axios";
+import Logo from "@/app/component/Logo";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -55,13 +56,13 @@ export default function RegisterPage() {
     }
   };
 
-   return (
+  return (
     <div className="w-full min-h-dvh flex items-center justify-center bg-linear-to-br from-slate-950 via-slate-900 to-indigo-950 px-4 py-8 sm:px-6">
       <div className="w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8 backdrop-blur-sm">
         {/* Brand Header */}
-        <div className="text-center mb-6 sm:mb-8">
-          <div className="inline-flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-indigo-600/20 border border-indigo-500/30 text-indigo-400 font-bold text-lg sm:text-xl mb-3">
-            LC
+        <div className="text-center mb-4 sm:mb-6.5">
+          <div className="flex justify-center mb-3">
+            <Logo className="w-16 h-16 sm:w-20 sm:h-20" />
           </div>
           <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
             Create your LeChat account
@@ -79,11 +80,11 @@ export default function RegisterPage() {
         )}
 
         {/* Register Form */}
-        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
           <div>
             <label
               htmlFor="name"
-              className="block text-xs sm:text-sm font-medium text-slate-300 mb-1.5"
+              className="block text-xs sm:text-sm font-medium text-slate-300 mb-1"
             >
               Full Name
             </label>
@@ -103,7 +104,7 @@ export default function RegisterPage() {
           <div>
             <label
               htmlFor="email"
-              className="block text-xs sm:text-sm font-medium text-slate-300 mb-1.5"
+              className="block text-xs sm:text-sm font-medium text-slate-300 mb-1"
             >
               Email Address
             </label>
@@ -122,7 +123,7 @@ export default function RegisterPage() {
           <div>
             <label
               htmlFor="password"
-              className="block text-xs sm:text-sm font-medium text-slate-300 mb-1.5"
+              className="block text-xs sm:text-sm font-medium text-slate-300 mb-1"
             >
               Password
             </label>
@@ -170,5 +171,4 @@ export default function RegisterPage() {
       </div>
     </div>
   );
-
 }
