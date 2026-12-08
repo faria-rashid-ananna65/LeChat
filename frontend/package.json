@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@imagekit/next": "^2.1.6",
+    "@zegocloud/zego-uikit-prebuilt": "^2.18.5",
     "axios": "^1.21.1",
     "next": "16.4.6",
     "next-auth": "^4.24.15",

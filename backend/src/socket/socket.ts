@@ -14,7 +14,7 @@ export const initSocket = (httpServer: HttpServer) => {
     },
   });
 
-  // JWT Token Verify
+  // Authenticate socket via JWT
   io.use((socket, next) => {
     try {
       const token =
@@ -45,12 +45,14 @@ export const initSocket = (httpServer: HttpServer) => {
   io.on("connection", async (socket: Socket) => {
     const userId: string = socket.data.userId;
 
-    // 1. REDIS: Set user Online
+    // 1. REDIS: Mark user Online & join personal room
     await redis.sadd(ONLINE_USERS_KEY, userId);
+    socket.join(userId);
+
     const onlineUsers = await redis.smembers(ONLINE_USERS_KEY);
     io.emit("online_users", onlineUsers);
 
-    // 2. Join Direct or Group Chat Room
+    // 2. Join / Leave Direct or Group Conversation Room
     socket.on("join_conversation", (conversationId: string) => {
       socket.join(conversationId);
     });
@@ -59,7 +61,7 @@ export const initSocket = (httpServer: HttpServer) => {
       socket.leave(conversationId);
     });
 
-    // 3. Send & Receive Message (Direct + Group)
+    // 3. Send & Receive Message (Direct & Group)
     socket.on(
       "send_message",
       async ({
@@ -74,34 +76,190 @@ export const initSocket = (httpServer: HttpServer) => {
         try {
           if (!conversationId || (!text && !image)) return;
 
-          const newMessage = await prisma.message.create({
-            data: {
-              text: text ? String(text).trim() : null,
-              image: image ? String(image).trim() : null,
-              senderId: userId,
-              conversationId,
-            },
-            include: {
-              sender: {
-                select: { id: true, name: true, username: true, image: true },
+          const [newMessage] = await prisma.$transaction([
+            prisma.message.create({
+              data: {
+                text: text ? String(text).trim() : null,
+                image: image ? String(image).trim() : null,
+                senderId: userId,
+                conversationId,
               },
-            },
-          });
+              include: {
+                sender: {
+                  select: { id: true, name: true, username: true, image: true },
+                },
+              },
+            }),
+            prisma.conversation.update({
+              where: { id: conversationId },
+              data: { updatedAt: new Date() },
+            }),
+          ]);
 
-          await prisma.conversation.update({
-            where: { id: conversationId },
-            data: { updatedAt: new Date() },
-          });
-
-          // Broadcast message to everyone in the room
           io.to(conversationId).emit("receive_message", newMessage);
+
+          // Notify all participants for sidebar preview update
+          const convo = await prisma.conversation.findUnique({
+            where: { id: conversationId },
+            select: { participants: { select: { id: true } } },
+          });
+
+          convo?.participants.forEach((p) => {
+            io.to(p.id).emit("conversation_updated", {
+              conversationId,
+              lastMessage: newMessage,
+            });
+          });
         } catch (err) {
-          console.error("Message send error:", err);
+          console.error("send_message error:", err);
         }
       }
     );
 
-    // 4. REDIS: Set user Offline on Disconnect
+    // 4. ZEGOCLOUD CALL RINGING (1-on-1 & Group) + SAVE IN POSTGRESQL
+    socket.on(
+      "call_user",
+      async (payload: {
+        conversationId: string;
+        participantIds: string[];
+        roomId: string;
+        type: "AUDIO" | "VIDEO";
+        callerName: string;
+        isGroup: boolean;
+        groupName?: string;
+      }) => {
+        try {
+          const {
+            conversationId,
+            participantIds,
+            roomId,
+            type,
+            callerName,
+            isGroup,
+            groupName,
+          } = payload;
+
+          const targetUserIds = participantIds.filter((id) => id !== userId);
+          if (targetUserIds.length === 0) return;
+
+          // Save call record in PostgreSQL
+          const callRecord = await prisma.call.create({
+            data: {
+              roomId,
+              type,
+              status: "RINGING",
+              callerId: userId,
+              receiverId: targetUserIds[0],
+            },
+          });
+
+          // Send callId back to caller so caller can end/track it
+          socket.emit("call_created", { callId: callRecord.id });
+
+          // Ring all target participants
+          targetUserIds.forEach((targetId) => {
+            io.to(targetId).emit("incoming_call", {
+              callId: callRecord.id,
+              conversationId,
+              roomId,
+              type,
+              callerId: userId,
+              callerName: isGroup ? `${callerName} (${groupName})` : callerName,
+              isGroup,
+            });
+          });
+        } catch (err) {
+          console.error("call_user error:", err);
+        }
+      }
+    );
+
+    // Receiver accepts call
+    socket.on("accept_call", async ({ callId }: { callId: string }) => {
+      try {
+        await prisma.call.update({
+          where: { id: callId },
+          data: { status: "ONGOING", startedAt: new Date() },
+        });
+      } catch (err) {
+        console.error("accept_call error:", err);
+      }
+    });
+
+    // Receiver declines call
+    socket.on(
+      "reject_call",
+      async ({
+        callId,
+        callerId,
+        isGroup,
+      }: {
+        callId: string;
+        callerId: string;
+        isGroup?: boolean;
+      }) => {
+        try {
+          if (!isGroup) {
+            await prisma.call.update({
+              where: { id: callId },
+              data: { status: "REJECTED", endedAt: new Date() },
+            });
+            io.to(callerId).emit("call_rejected");
+          }
+        } catch (err) {
+          console.error("reject_call error:", err);
+        }
+      }
+    );
+
+    // End call & save duration in seconds
+    socket.on(
+      "end_call",
+      async ({
+        callId,
+        conversationId,
+        isGroup,
+      }: {
+        callId?: string;
+        conversationId: string;
+        isGroup?: boolean;
+      }) => {
+        try {
+          if (callId) {
+            const call = await prisma.call.findUnique({ where: { id: callId } });
+            if (call && !call.endedAt) {
+              const endedAt = new Date();
+              const duration =
+                call.status === "ONGOING"
+                  ? Math.max(
+                      1,
+                      Math.round(
+                        (endedAt.getTime() - call.startedAt.getTime()) / 1000
+                      )
+                    )
+                  : 0;
+
+              await prisma.call.update({
+                where: { id: callId },
+                data: {
+                  status: call.status === "ONGOING" ? "COMPLETED" : "MISSED",
+                  endedAt,
+                  duration,
+                },
+              });
+            }
+          }
+
+          if (!isGroup) {
+            socket.to(conversationId).emit("call_ended");
+          }
+        } catch (err) {
+          console.error("end_call error:", err);
+        }
+      }
+    );
+
+    // 5. REDIS: Mark user Offline on disconnect
     socket.on("disconnect", async () => {
       await redis.srem(ONLINE_USERS_KEY, userId);
       const updatedOnline = await redis.smembers(ONLINE_USERS_KEY);
