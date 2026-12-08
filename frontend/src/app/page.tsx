@@ -66,12 +66,6 @@ export default function HomePage() {
             <p className="text-xs text-slate-400">Latest posts from LeChat</p>
           </div>
 
-          <Link
-            href="/posts/create"
-            className="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-indigo-600/25 transition"
-          >
-            + New Post
-          </Link>
         </header>
 
         {/* Feed States */}

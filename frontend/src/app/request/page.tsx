@@ -53,22 +53,25 @@ export default function ConnectPage() {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-950 via-slate-900 to-indigo-950 text-white px-4 py-8">
-      <div className="max-w-5xl mx-auto space-y-8">
-        {/* Top Bar with Title & Search */}
-        <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="min-h-dvh w-full bg-linear-to-br from-slate-950 via-slate-900 to-indigo-950 text-white px-4 sm:px-6 pt-20 sm:pt-24 pb-24 md:pb-10 md:pl-24 lg:pl-64">
+      <div className="max-w-5xl mx-auto space-y-6 sm:space-y-8">
+        {/* Page Header (Clears Fixed TopHeader on All Devices) */}
+        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
           <div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 text-xs sm:text-sm">
               <Link
                 href="/"
-                className="text-sm text-slate-400 hover:text-white transition"
+                className="text-slate-400 hover:text-white transition"
               >
                 Home
               </Link>
               <span className="text-slate-700">/</span>
-              <h1 className="text-2xl font-bold tracking-tight">Find Friends</h1>
+              <span className="text-indigo-400 font-medium">Find Friends</span>
             </div>
-            <p className="text-sm text-slate-400 mt-1">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight mt-1">
+              Find Friends
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-400 mt-1">
               Find people, manage requests, and grow your circle
             </p>
           </div>
@@ -76,13 +79,14 @@ export default function ConnectPage() {
 
         {/* Main Responsive Grid */}
         {loading ? (
-          <div className="py-20 text-center text-sm text-slate-400">
-            Loading connections...
+          <div className="py-20 flex flex-col items-center justify-center gap-3 text-xs sm:text-sm text-slate-400">
+            <span className="h-6 w-6 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
+            <span>Loading connections...</span>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
             {/* Left / Top Column: Pending Friend Requests */}
-            <div className="lg:col-span-1">
+            <div className="lg:col-span-5 xl:col-span-4">
               <PendingRequests
                 requests={pendingRequests}
                 onAccepted={handleRequestAccepted}
@@ -90,7 +94,7 @@ export default function ConnectPage() {
             </div>
 
             {/* Right / Main Column: Suggested Users */}
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-7 xl:col-span-8">
               <SuggestedUsers
                 users={suggestedUsers}
                 onRequestSent={handleRequestSent}

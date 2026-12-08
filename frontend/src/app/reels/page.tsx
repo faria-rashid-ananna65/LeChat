@@ -64,13 +64,6 @@ export default function ReelsPage() {
             </h1>
             <p className="text-xs text-slate-400">1-minute short videos</p>
           </div>
-
-          <Link
-            href="/create/reels"
-            className="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-indigo-600/25 transition"
-          >
-            + Upload Reel
-          </Link>
         </header>
 
         {loading ? (

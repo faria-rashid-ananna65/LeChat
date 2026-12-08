@@ -16,14 +16,11 @@ export default function TopHeader() {
   const isChatActive = pathname === "/chat";
 
   return (
-    <header className="sticky top-0 z-30 w-full bg-slate-950/85 border-b border-slate-800/80 backdrop-blur-xl md:pl-20 lg:pl-60">
+    <header className="fixed top-0 left-0 right-0 z-30 pointer-events-none bg-transparent md:pl-20 lg:pl-60">
       <div className="h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between">
         {/* Left Side: Mobile Brand Logo (Hidden on Desktop since Left Sidebar shows it) */}
         <Link href="/" className="flex items-center gap-2 md:invisible">
           <Logo className="w-9 h-9 shrink-0" />
-          <span className="text-lg font-bold tracking-tight text-white">
-            LeChat
-          </span>
         </Link>
 
         {/* Right Corner: AI Icon & Message Icon */}
@@ -53,7 +50,6 @@ export default function TopHeader() {
                 d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"
               />
             </svg>
-            <span className="hidden sm:inline">AI</span>
           </Link>
 
           {/* Messages / Chat Button */}

@@ -79,14 +79,15 @@ export default function Navbar() {
   ];
 
   return (
-        <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 border-t border-slate-800 backdrop-blur-md md:top-0 md:bottom-0 md:right-auto md:w-20 lg:w-60 md:border-t-0 md:border-r md:flex md:flex-col md:justify-between md:px-3 md:py-6">
-      {/* Brand Logo (Desktop Only) */}
-      <Link href="/" className="hidden md:flex items-center gap-2.5 px-2 mb-6">
-        <Logo className="w-11 h-11 shrink-0" />
-        <span className="hidden lg:block text-xl font-bold text-white tracking-tight">
-          LeChat
-        </span>
+           <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/90 border-t border-slate-800/80 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] md:pb-0 md:top-0 md:bottom-0 md:right-auto md:w-20 lg:w-60 md:border-t-0 md:border-r md:flex md:flex-col md:justify-between md:px-3 md:py-6 transition-all">
+      {/* Brand Logo (Hidden on Mobile, Icon-Only on Tablet, Full on Desktop) */}
+      <Link
+        href="/"
+        className="hidden md:flex items-center justify-center lg:justify-start gap-2.5 px-2 mb-6"
+      >
+        <Logo className="w-10 h-10 lg:w-11 lg:h-11 shrink-0" />
       </Link>
+
 
 
       {/* Navigation Links + Add (+) Trigger */}
