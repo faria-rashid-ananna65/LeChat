@@ -24,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-       <body className="min-h-dvh w-full bg-slate-950 text-white antialiased m-0 p-0">
+        <body className="min-h-dvh w-full bg-slate-950 text-white antialiased m-0 p-0">
         <Navbar />
         {children}
       </body>
