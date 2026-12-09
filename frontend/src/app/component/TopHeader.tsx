@@ -16,7 +16,7 @@ export default function TopHeader() {
   const isChatActive = pathname === "/chat";
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-30 pointer-events-none bg-transparent md:pl-20 lg:pl-60">
+    <header className="fixed top-0 left-0 right-0 z-30 pointer-events-auto bg-transparent md:pl-20 lg:pl-60">
       <div className="h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between">
         {/* Left Side: Mobile Brand Logo (Hidden on Desktop since Left Sidebar shows it) */}
         <Link href="/" className="flex items-center gap-2 md:invisible">
