@@ -63,7 +63,7 @@ export default function ChatWindow({
     ? conversation.groupName || "Group Chat"
     : otherUser?.name || "User";
 
-  const avatar = conversation.isGroup
+  const image = conversation.isGroup
     ? conversation.groupImage
     : otherUser?.image;
 
@@ -91,9 +91,9 @@ export default function ChatWindow({
           </button>
 
           <div className="relative shrink-0">
-            {avatar ? (
+            {image ? (
               <img
-                src={avatar}
+                src={image}
                 alt={title}
                 className="w-10 h-10 rounded-2xl object-cover border border-slate-700"
               />

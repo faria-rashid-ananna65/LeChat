@@ -24,7 +24,7 @@ export const searchUsers = async (req: Request, res: Response) => {
       name: { contains: query, mode: "insensitive" },
       ...(myId ? { id: { not: myId } } : {}),
     },
-    select: { id: true, name: true, avatar: true },
+    select: { id: true, name: true, image: true },
   });
 
   if (query) {
@@ -62,7 +62,7 @@ export const getSuggestedUsers = async (req: Request, res: Response) => {
       where: {
         id: { notIn: [myId, ...friendIds] },
       },
-      select: { id: true, name: true, avatar: true },
+      select: { id: true, name: true, image: true },
       take: 10,
     });
 
@@ -115,7 +115,7 @@ export const sendFriendRequest = async (req: Request, res: Response) => {
         status: "PENDING",
       },
       include: {
-        sender: { select: { id: true, name: true, avatar: true } },
+        sender: { select: { id: true, name: true, image: true } },
       },
     });
 
@@ -222,7 +222,7 @@ export const getPendingRequests = async (req: Request, res: Response) => {
   const requests = await prisma.friendRequest.findMany({
     where: { receiverId: myId, status: "PENDING" },
     include: {
-      sender: { select: { id: true, name: true, avatar: true } },
+      sender: { select: { id: true, name: true, image: true } },
     },
   });
 

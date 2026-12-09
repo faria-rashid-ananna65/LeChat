@@ -45,8 +45,8 @@ export default function EditProfileModal({ user, onClose, onUpdated }: Props) {
         const { data: auth } = await api.get("/imagekit/auth");
         const uploaded = await upload({
           file: selectedFile,
-          fileName: `avatar_${Date.now()}_${selectedFile.name}`,
-          folder: "/lechat/avatars",
+          fileName: `image_${Date.now()}_${selectedFile.name}`,
+          folder: "/lechat/images",
           publicKey: process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY!,
           signature: auth.signature,
           expire: auth.expire,
@@ -102,7 +102,7 @@ export default function EditProfileModal({ user, onClose, onUpdated }: Props) {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Avatar Picker */}
+          {/* image Picker */}
           <div className="flex items-center gap-4">
             {previewUrl ? (
               <img

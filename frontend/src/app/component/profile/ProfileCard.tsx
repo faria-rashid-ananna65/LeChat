@@ -22,7 +22,7 @@ export default function ProfileCard({ user, onEdit, onLogout }: Props) {
       <div className="h-28 sm:h-36 bg-linear-to-r from-indigo-600 via-purple-600 to-indigo-900" />
 
       <div className="px-5 sm:px-8 pb-7">
-        {/* Avatar & Action Buttons */}
+        {/* image & Action Buttons */}
         <div className="relative -mt-12 sm:-mt-14 mb-4 flex flex-wrap items-end justify-between gap-3">
           {user.image ? (
             <img

@@ -11,7 +11,7 @@ export interface FriendRequestItem {
   sender: {
     id: string;
     name: string;
-    avatar?: string | null;
+    image?: string | null;
     image?: string | null;
   };
 }
@@ -63,7 +63,7 @@ export default function PendingRequests({ requests, onAccepted }: Props) {
       ) : (
         <div className="space-y-3">
           {requests.map((req) => {
-            const photo = req.sender.avatar || req.sender.image;
+            const photo = req.sender.image || req.sender.image;
             return (
               <div
                 key={req.id}

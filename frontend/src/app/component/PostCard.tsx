@@ -26,7 +26,7 @@ export default function PostCard({
 
   const isLiked = post.likes.some((l) => l.userId === currentUserId);
   const isOwner = post.userId === currentUserId;
-  const authorPhoto = post.user.avatar || post.user.image;
+  const authorPhoto = post.user.image || post.user.image;
 
   // Toggle Like / Unlike
   const handleToggleLike = async () => {

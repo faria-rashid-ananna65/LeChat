@@ -6,7 +6,7 @@ import api from "@/app/lib/axios";
 interface User {
   id: string;
   name: string;
-  avatar?: string | null;
+  image?: string | null;
   image?: string | null;
 }
 
@@ -89,7 +89,7 @@ export default function UserSearch() {
           ) : (
             <ul className="divide-y divide-slate-800/70 max-h-60 sm:max-h-72 overflow-y-auto">
               {users.map((user) => {
-                const photo = user.avatar || user.image;
+                const photo = user.image || user.image;
                 return (
                   <li
                     key={user.id}

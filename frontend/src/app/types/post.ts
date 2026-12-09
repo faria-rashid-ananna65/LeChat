@@ -1,7 +1,7 @@
 export interface PostUser {
   id: string;
   name: string;
-  avatar?: string | null;
+  image?: string | null;
   image?: string | null;
 }
 

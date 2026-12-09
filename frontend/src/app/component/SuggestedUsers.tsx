@@ -7,7 +7,7 @@ import api from "@/app/lib/axios";
 export interface SuggestedUser {
   id: string;
   name: string;
-  avatar?: string | null;
+  image?: string | null;
   image?: string | null;
 }
 
@@ -58,7 +58,7 @@ export default function SuggestedUsers({ users, onRequestSent }: Props) {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {users.map((user) => {
-            const photo = user.avatar || user.image;
+            const photo = user.image || user.image;
             const isSent = sentIds[user.id];
 
             return (

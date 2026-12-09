@@ -24,7 +24,7 @@ export const createPost = async (req: Request, res: Response) => {
         userId,
       },
       include: {
-        user: { select: { id: true, name: true, avatar: true } },
+        user: { select: { id: true, name: true, image: true } },
         _count: { select: { likes: true, comments: true } },
       },
     });
@@ -42,12 +42,12 @@ export const getPosts = async (req: Request, res: Response) => {
     const posts = await prisma.post.findMany({
       orderBy: { createdAt: "desc" },
       include: {
-        user: { select: { id: true, name: true, avatar: true } },
+        user: { select: { id: true, name: true, image: true } },
         likes: { select: { userId: true } },
         comments: {
           orderBy: { createdAt: "asc" },
           include: {
-            user: { select: { id: true, name: true, avatar: true } },
+            user: { select: { id: true, name: true, image: true } },
           },
         },
         _count: { select: { likes: true, comments: true } },
@@ -96,7 +96,7 @@ export const updatePost = async (req: Request, res: Response) => {
       where: { id: postId },
       data: { caption: String(caption).trim() },
       include: {
-        user: { select: { id: true, name: true, avatar: true } },
+        user: { select: { id: true, name: true, image: true } },
         _count: { select: { likes: true, comments: true } },
       },
     });
@@ -221,7 +221,7 @@ export const addComment = async (req: Request, res: Response) => {
         postId,
       },
       include: {
-        user: { select: { id: true, name: true, avatar: true } },
+        user: { select: { id: true, name: true, image: true } },
       },
     });
 
