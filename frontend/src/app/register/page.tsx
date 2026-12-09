@@ -81,6 +81,7 @@ export default function RegisterPage() {
 
         {/* Register Form */}
         <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
+
           <div>
             <label
               htmlFor="name"
@@ -100,7 +101,6 @@ export default function RegisterPage() {
               className="w-full rounded-xl bg-slate-800/80 border border-slate-700 px-3.5 sm:px-4 py-2.5 text-sm sm:text-base text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
             />
           </div>
-
           <div>
             <label
               htmlFor="email"

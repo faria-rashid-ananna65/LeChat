@@ -55,7 +55,7 @@ export default function EditProfileModal({ user, onClose, onUpdated }: Props) {
         imageUrl = uploaded.url;
       }
 
-      const { data } = await api.put("/auth/profile", {
+      const { data } = await api.put("/auth/update", {
         name,
         username,
         ...(imageUrl ? { image: imageUrl } : {}),

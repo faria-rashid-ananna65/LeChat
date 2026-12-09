@@ -18,7 +18,7 @@ export default function ProfilePage() {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const { data } = await api.get("/auth/me");
+        const { data } = await api.get("/auth/profile");
         setUser(data);
       } catch (err) {
         if (axios.isAxiosError(err) && err.response?.status === 401) {

@@ -7,12 +7,12 @@ import prisma from "../config/prisma.js";
 // 1. Register User
 export const registerUser = async (req: Request, res: Response) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, username, email, password } = req.body;
 
-    if (!name || !email || !password) {
+    if (!name  || !email || !password) {
       return res
         .status(400)
-        .json({ message: "Name, email, and password are required" });
+        .json({ message: "Name, username, email, and password are required" });
     }
 
     const exist = await prisma.user.findUnique({ where: { email } });
@@ -21,10 +21,15 @@ export const registerUser = async (req: Request, res: Response) => {
     }
 
     const hashed = await bcrypt.hash(password, 12);
+    const generatedUsername =
+  username?.trim().toLowerCase() ||
+  `${email.split("@")[0].toLowerCase()}_${Date.now().toString().slice(-4)}`;
+
     const user = await prisma.user.create({
       data: {
         name,
         email,
+        username: generatedUsername,
         password: hashed,
       } as any,
     });
@@ -38,6 +43,7 @@ export const registerUser = async (req: Request, res: Response) => {
       user: {
         id: user.id,
         name: user.name,
+        username: user.username,
         email: user.email,
       },
     });
@@ -96,6 +102,7 @@ export const getUserProfile = async (req: Request, res: Response) => {
       select: {
         id: true,
         name: true,
+        username: true,
         email: true,
         image: true,
         createdAt: true,
