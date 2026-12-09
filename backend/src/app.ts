@@ -16,7 +16,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/api/auth", authRoutes);
 app.use("/api/users", connectRoutes);
 app.use("/api/posts", postRoutes);
-app.use("/api/chats", chatRoutes);
+app.use("/api/chat", chatRoutes);
 app.use("/api/reels", reelRoutes);
 app.use("/api/ai", aiRoutes);
 

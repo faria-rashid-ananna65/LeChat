@@ -24,8 +24,8 @@ export default function ConnectPage() {
     const fetchConnections = async () => {
       try {
         const [pendingRes, suggestRes] = await Promise.all([
-          api.get("/connect/friend-request/pending"),
-          api.get("/connect/suggest"),
+          api.get("/users/friend-request/pending"),
+          api.get("/users/suggest"),
         ]);
 
         setPendingRequests(pendingRes.data);
