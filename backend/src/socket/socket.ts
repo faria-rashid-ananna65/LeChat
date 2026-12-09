@@ -153,8 +153,25 @@ export const initSocket = (httpServer: HttpServer) => {
             },
           });
 
-          // Send callId back to caller so caller can end/track it
           socket.emit("call_created", { callId: callRecord.id });
+
+          // Check if 1-on-1 callee is offline
+          if (!isGroup) {
+            const isCalleeOnline = await redis.sismember(
+              ONLINE_USERS_KEY,
+              targetUserIds[0]
+            );
+            if (!isCalleeOnline) {
+              await prisma.call.update({
+                where: { id: callRecord.id },
+                data: { status: "MISSED", endedAt: new Date() },
+              });
+              socket.emit("call_unavailable", {
+                message: "User is currently offline",
+              });
+              return;
+            }
+          }
 
           // Ring all target participants
           targetUserIds.forEach((targetId) => {
@@ -174,17 +191,30 @@ export const initSocket = (httpServer: HttpServer) => {
       }
     );
 
-    // Receiver accepts call
-    socket.on("accept_call", async ({ callId }: { callId: string }) => {
-      try {
-        await prisma.call.update({
-          where: { id: callId },
-          data: { status: "ONGOING", startedAt: new Date() },
-        });
-      } catch (err) {
-        console.error("accept_call error:", err);
+    // Receiver accepts call -> notify caller to join ZegoCloud room
+    socket.on(
+      "accept_call",
+      async ({
+        callId,
+        callerId,
+      }: {
+        callId: string;
+        callerId?: string;
+      }) => {
+        try {
+          await prisma.call.update({
+            where: { id: callId },
+            data: { status: "ONGOING", startedAt: new Date() },
+          });
+
+          if (callerId) {
+            io.to(callerId).emit("call_accepted", { callId });
+          }
+        } catch (err) {
+          console.error("accept_call error:", err);
+        }
       }
-    });
+    );
 
     // Receiver declines call
     socket.on(
@@ -212,7 +242,7 @@ export const initSocket = (httpServer: HttpServer) => {
       }
     );
 
-    // End call & save duration in seconds
+    // End or cancel call & save duration in seconds
     socket.on(
       "end_call",
       async ({
@@ -251,7 +281,15 @@ export const initSocket = (httpServer: HttpServer) => {
           }
 
           if (!isGroup) {
-            socket.to(conversationId).emit("call_ended");
+            const convo = await prisma.conversation.findUnique({
+              where: { id: conversationId },
+              select: { participants: { select: { id: true } } },
+            });
+            convo?.participants
+              .filter((p) => p.id !== userId)
+              .forEach((p) => {
+                io.to(p.id).emit("call_ended");
+              });
           }
         } catch (err) {
           console.error("end_call error:", err);

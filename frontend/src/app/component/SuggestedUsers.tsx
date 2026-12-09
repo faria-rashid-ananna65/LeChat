@@ -8,7 +8,6 @@ export interface SuggestedUser {
   id: string;
   name: string;
   image?: string | null;
-  image?: string | null;
 }
 
 interface Props {
@@ -26,7 +25,7 @@ export default function SuggestedUsers({ users, onRequestSent }: Props) {
     setSendingId(receiverId);
 
     try {
-      await api.post("/connect/friend-request", { receiverId });
+      await api.post("/users/friend-request", { receiverId });
       setSentIds((prev) => ({ ...prev, [receiverId]: true }));
       onRequestSent(receiverId);
     } catch (err) {

@@ -12,7 +12,6 @@ export interface FriendRequestItem {
     id: string;
     name: string;
     image?: string | null;
-    image?: string | null;
   };
 }
 
@@ -30,7 +29,7 @@ export default function PendingRequests({ requests, onAccepted }: Props) {
     setAcceptingId(requestId);
 
     try {
-      await api.put(`/connect/friend-request/${requestId}/accept`);
+      await api.put(`/users/friend-request/${requestId}/accept`);
       onAccepted(requestId);
     } catch (err) {
       if (axios.isAxiosError(err)) {

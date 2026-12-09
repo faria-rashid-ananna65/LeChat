@@ -38,11 +38,12 @@ export default function ConversationSidebar({
   });
 
   return (
-    <aside
-      className={`w-full md:w-80 lg:w-96 shrink-0 flex flex-col rounded-3xl border border-slate-800/80 bg-slate-900/75 backdrop-blur-xl shadow-2xl overflow-hidden ${
-        activeConvoId ? "hidden md:flex" : "flex"
-      }`}
-    >
+   <aside
+  className={`w-full md:w-72 lg:w-80 xl:w-96 shrink-0 flex flex-col border-r border-slate-800/80 bg-slate-900/40 ${
+    activeConvoId ? "hidden md:flex" : "flex"
+  }`}
+>
+
       {/* Header */}
       <div className="p-4 sm:p-5 border-b border-slate-800/80 space-y-3.5">
         <div className="flex items-center justify-between">

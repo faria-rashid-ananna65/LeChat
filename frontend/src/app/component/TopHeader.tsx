@@ -8,7 +8,7 @@ export default function TopHeader() {
   const pathname = usePathname();
 
   // Hide on auth pages and inside active chat screen on mobile if desired
-  if (pathname === "/login" || pathname === "/register") {
+  if (pathname === "/login" || pathname === "/register " || pathname === "/chat" || pathname === "/ai") {
     return null;
   }
 

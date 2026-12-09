@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import api from "@/app/lib/axios";
-import { getSocket } from "../lib/socket";
+import { getSocket } from "@/app/lib/socket";
 import ConversationSidebar from "@/app/component/chat/ConversationSidebar";
 import ChatWindow from "@/app/component/chat/ChatWindow";
 import CreateGroupModal from "@/app/component/chat/CreateGroupModal";
@@ -49,7 +49,7 @@ export default function ChatPage() {
       try {
         const [convoRes, usersRes] = await Promise.all([
           api.get("/chat/conversations"),
-          api.get("/connect/search", { params: { query: "" } }),
+          api.get("/users/search", { params: { query: "" } }),
         ]);
         setConversations(convoRes.data);
         setAllUsers(usersRes.data);
@@ -217,55 +217,65 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="relative h-dvh w-full bg-slate-950 text-white p-3 sm:p-5 pb-20 md:pb-5 md:pl-24 lg:pl-64 flex gap-4 overflow-hidden">
+    <div className="relative h-dvh w-full bg-linear-to-br from-slate-950 via-slate-900 to-indigo-950 text-white px-3 sm:px-6 pt-18 sm:pt-20 pb-20 md:pb-6 md:pl-24 lg:pl-64 flex flex-col overflow-hidden">
       {/* Ambient Background Glow */}
       <div className="pointer-events-none absolute -top-24 left-1/4 h-72 w-72 rounded-full bg-indigo-600/15 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-purple-600/15 blur-3xl" />
 
-      <ConversationSidebar
-        currentUserId={currentUser?.id || ""}
-        conversations={conversations}
-        allUsers={allUsers}
-        activeConvoId={activeConvo?.id}
-        onlineUserIds={onlineUserIds}
-        onSelectConversation={handleSelectConversation}
-        onStartDirectChat={handleStartDirectChat}
-        onOpenGroupModal={() => setShowGroupModal(true)}
-      />
+      {/* Unified Sleek Split Container */}
+      <div className="relative max-w-6xl w-full mx-auto flex-1 flex rounded-3xl border border-slate-800/80 bg-slate-900/75 backdrop-blur-xl shadow-2xl overflow-hidden min-h-0">
+        <ConversationSidebar
+          currentUserId={currentUser?.id || ""}
+          conversations={conversations}
+          allUsers={allUsers}
+          activeConvoId={activeConvo?.id}
+          onlineUserIds={onlineUserIds}
+          onSelectConversation={handleSelectConversation}
+          onStartDirectChat={handleStartDirectChat}
+          onOpenGroupModal={() => setShowGroupModal(true)}
+        />
 
-      <ChatWindow
-        conversation={activeConvo}
-        messages={messages}
-        currentUserId={currentUser?.id || ""}
-        onlineUserIds={onlineUserIds}
-        onBack={() => setActiveConvo(null)}
-        onSendMessage={handleSendMessage}
-        onStartCall={handleStartCall}
-      />
+        <ChatWindow
+          conversation={activeConvo}
+          messages={messages}
+          currentUserId={currentUser?.id || ""}
+          onlineUserIds={onlineUserIds}
+          onBack={() => setActiveConvo(null)}
+          onSendMessage={handleSendMessage}
+          onStartCall={handleStartCall}
+        />
+      </div>
 
-      {/* Incoming Call Popup */}
+      {/* Modern Incoming Call Toast */}
       {incomingCall && (
-        <div className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-50 w-72 rounded-2xl border border-indigo-500/40 bg-slate-900/95 backdrop-blur-xl p-4 shadow-2xl space-y-3">
-          <div>
-            <p className="text-xs font-semibold text-indigo-400 uppercase">
-              Incoming {incomingCall.type} Call
-            </p>
-            <p className="text-base font-bold text-white mt-0.5">
-              {incomingCall.callerName}
-            </p>
+        <div className="fixed bottom-22 right-4 sm:bottom-6 sm:right-6 z-50 w-76 rounded-3xl border border-indigo-500/40 bg-slate-900/95 backdrop-blur-xl p-4 shadow-2xl shadow-indigo-950/60 space-y-3.5">
+          <div className="flex items-center gap-3">
+            <span className="relative flex h-3 w-3 shrink-0">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold text-indigo-400 uppercase tracking-wider">
+                Incoming {incomingCall.type} Call
+              </p>
+              <p className="text-sm sm:text-base font-bold text-white truncate">
+                {incomingCall.callerName}
+              </p>
+            </div>
           </div>
-          <div className="flex gap-2">
+
+          <div className="flex gap-2.5">
             <button
               type="button"
               onClick={handleAcceptIncomingCall}
-              className="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2 text-xs font-semibold text-white cursor-pointer"
+              className="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2 text-xs font-semibold text-white shadow-lg shadow-emerald-600/20 transition cursor-pointer"
             >
               Accept
             </button>
             <button
               type="button"
               onClick={handleRejectIncomingCall}
-              className="flex-1 rounded-xl bg-red-600 hover:bg-red-500 py-2 text-xs font-semibold text-white cursor-pointer"
+              className="flex-1 rounded-xl bg-red-600/90 hover:bg-red-500 py-2 text-xs font-semibold text-white transition cursor-pointer"
             >
               Decline
             </button>
