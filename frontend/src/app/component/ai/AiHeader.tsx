@@ -28,9 +28,6 @@ export default function AiHeader({ clearing, onClear }: Props) {
           <h1 className="text-sm sm:text-base font-bold text-white truncate">
             LeChat AI
           </h1>
-          <p className="text-[11px] text-slate-400 truncate">
-            Powered by Gemini
-          </p>
         </div>
       </div>
 

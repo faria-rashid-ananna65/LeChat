@@ -26,6 +26,7 @@ export default function CreatePostPage() {
 
     try {
       await api.post("/posts", { caption: trimmed });
+      setCaption("");
       router.push("/");
     } catch (err) {
       if (axios.isAxiosError(err)) {
