@@ -216,14 +216,14 @@ export default function ChatPage() {
     setActiveCall(null);
   };
 
-  return (
-    <div className="relative h-dvh w-full bg-linear-to-br from-slate-950 via-slate-900 to-indigo-950 text-white px-3 sm:px-6 pt-18 sm:pt-20 pb-20 md:pb-6 md:pl-24 lg:pl-64 flex flex-col overflow-hidden">
-      {/* Ambient Background Glow */}
-      <div className="pointer-events-none absolute -top-24 left-1/4 h-72 w-72 rounded-full bg-indigo-600/15 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-purple-600/15 blur-3xl" />
+   return (
+    <div className="relative h-dvh w-full bg-slate-950 text-white pb-16 md:pb-0 md:pl-20 lg:pl-60 flex overflow-hidden">
+      {/* Subtle Ambient Glow */}
+      <div className="pointer-events-none absolute -top-24 left-1/4 h-72 w-72 rounded-full bg-indigo-600/10 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-purple-600/10 blur-3xl" />
 
-      {/* Unified Sleek Split Container */}
-      <div className="relative max-w-6xl w-full mx-auto flex-1 flex rounded-3xl border border-slate-800/80 bg-slate-900/75 backdrop-blur-xl shadow-2xl overflow-hidden min-h-0">
+      {/* Full-Screen Split Container */}
+      <div className="relative flex-1 h-full w-full flex overflow-hidden min-h-0">
         <ConversationSidebar
           currentUserId={currentUser?.id || ""}
           conversations={conversations}
@@ -248,7 +248,7 @@ export default function ChatPage() {
 
       {/* Modern Incoming Call Toast */}
       {incomingCall && (
-        <div className="fixed bottom-22 right-4 sm:bottom-6 sm:right-6 z-50 w-76 rounded-3xl border border-indigo-500/40 bg-slate-900/95 backdrop-blur-xl p-4 shadow-2xl shadow-indigo-950/60 space-y-3.5">
+        <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-50 w-76 rounded-2xl border border-indigo-500/40 bg-slate-900/95 backdrop-blur-xl p-4 shadow-2xl shadow-indigo-950/60 space-y-3.5">
           <div className="flex items-center gap-3">
             <span className="relative flex h-3 w-3 shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -306,4 +306,5 @@ export default function ChatPage() {
       )}
     </div>
   );
+
 }
