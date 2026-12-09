@@ -31,6 +31,7 @@ model User {
   messages      Message[]
   callerCalls      Call[]          @relation("CallerCalls")
   receiverCalls    Call[]          @relation("ReceiverCalls")
+  aiMessages       AiMessage[]
 }
 
 model FriendRequest {
@@ -145,4 +146,13 @@ model Call {
   startedAt  DateTime  @default(now())
   endedAt    DateTime?
   duration   Int?      // Seconds e koto somoy kotha hoise
+}
+
+model AiMessage {
+  id        String   @id @default(cuid())
+  role      String   // "user" or "ai"
+  text      String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
 }

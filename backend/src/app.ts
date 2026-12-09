@@ -5,6 +5,7 @@ import connectRoutes from "./route/connect.route.js";
 import postRoutes from "./route/post.routes.js";
 import chatRoutes from "./route/chat.route.js";
 import reelRoutes from "./route/reel.route.js";
+import aiRoutes from "./route/ai.route.js";
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.use("/api/users", connectRoutes);
 app.use("/api/posts", postRoutes);
 app.use("/api/chats", chatRoutes);
 app.use("/api/reels", reelRoutes);
+app.use("/api/ai", aiRoutes);
 
 app.get("/", (req, res) => {
   res.send("Server is running");
