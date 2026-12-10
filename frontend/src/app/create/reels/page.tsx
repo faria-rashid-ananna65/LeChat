@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import axios from "axios";
-import { upload } from "@imagekit/next";
+import { upload } from "@imagekit/react";
 import api from "@/app/lib/axios";
 
 export default function CreateReelPage() {
@@ -16,25 +16,25 @@ export default function CreateReelPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setError("");
     const objectUrl = URL.createObjectURL(file);
 
-    // Check video duration before allowing selection
+    // Check video duration before allowing selection (Max 2 minutes = 120 seconds)
     const tempVideo = document.createElement("video");
     tempVideo.preload = "metadata";
     tempVideo.src = objectUrl;
 
     tempVideo.onloadedmetadata = () => {
-      if (tempVideo.duration > 60) {
+      if (tempVideo.duration > 120) {
         URL.revokeObjectURL(objectUrl);
         setSelectedVideo(null);
         setPreviewUrl(null);
         setDuration(0);
-        setError("Reel video must be 1 minute (60 seconds) or shorter.");
+        setError("Reel video must be 2 minutes (120 seconds) or shorter.");
         return;
       }
 
@@ -60,15 +60,15 @@ export default function CreateReelPage() {
       return;
     }
 
-    if (duration > 60) {
-      setError("Reel video must be 1 minute (60 seconds) or shorter.");
+    if (duration > 120) {
+      setError("Reel video must be 2 minutes (120 seconds) or shorter.");
       return;
     }
 
     setLoading(true);
 
     try {
-      const { data: authParams } = await api.get("/imagekit/auth");
+      const { data: authParams } = await api.get("/auth/imagekit");
 
       const uploadRes = await upload({
         file: selectedVideo,
@@ -89,12 +89,15 @@ export default function CreateReelPage() {
         ...(caption.trim() ? { caption: caption.trim() } : {}),
       });
 
+      handleRemoveVideo();
       router.push("/reels");
+      router.refresh();
     } catch (err) {
       if (axios.isAxiosError(err)) {
         if (err.response?.status === 401) {
           localStorage.removeItem("token");
           localStorage.removeItem("user");
+          document.cookie = "token=; path=/; max-age=0";
           router.push("/login");
           return;
         }
@@ -107,8 +110,9 @@ export default function CreateReelPage() {
     }
   };
 
-  return (
-    <div className="min-h-dvh w-full bg-linear-to-br from-slate-950 via-slate-900 to-indigo-950 text-white px-4 py-8 pb-24 md:pb-8 md:pl-24 lg:pl-64 flex items-center justify-center">
+
+    return (
+    <div className="min-h-dvh w-full bg-linear-to-br from-slate-950 via-slate-900 to-indigo-950 text-white px-4 pt-20 sm:pt-24 pb-24 md:pb-8 md:pl-24 lg:pl-64 flex items-center justify-center">
       <div className="w-full max-w-lg rounded-3xl border border-slate-800/80 bg-slate-900/85 p-6 sm:p-8 shadow-2xl backdrop-blur-md">
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -116,7 +120,7 @@ export default function CreateReelPage() {
               Upload Reel
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Max duration: 1 minute (60s)
+              Max duration: 2 minutes (120s)
             </p>
           </div>
 
@@ -141,7 +145,7 @@ export default function CreateReelPage() {
                 src={previewUrl}
                 controls
                 onTimeUpdate={(e) => {
-                  if (e.currentTarget.currentTime >= 60) {
+                  if (e.currentTarget.currentTime >= 120) {
                     e.currentTarget.pause();
                     e.currentTarget.currentTime = 0;
                   }
@@ -149,7 +153,7 @@ export default function CreateReelPage() {
                 className="w-full max-h-80 object-contain mx-auto"
               />
               <span className="absolute top-3 left-3 rounded-full bg-slate-950/85 px-2.5 py-1 text-[11px] font-medium text-emerald-400 border border-slate-800">
-                {duration}s / 60s
+                {duration}s / 120s
               </span>
               <button
                 type="button"
@@ -176,10 +180,10 @@ export default function CreateReelPage() {
                 />
               </svg>
               <span className="text-sm font-medium text-slate-200">
-                Select a video (max 1 min)
+                Select a video (max 2 mins)
               </span>
               <span className="text-xs text-slate-500 mt-1">
-                MP4, WebM, or MOV • Up to 60 seconds
+                MP4, WebM, or MOV • Up to 120 seconds
               </span>
               <input
                 type="file"
@@ -228,4 +232,5 @@ export default function CreateReelPage() {
       </div>
     </div>
   );
+
 }

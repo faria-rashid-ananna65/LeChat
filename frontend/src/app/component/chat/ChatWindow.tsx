@@ -59,7 +59,7 @@ export default function ChatWindow({
         <h2 className="text-base font-semibold text-white">Your Messages</h2>
         <p className="text-xs text-slate-400 mt-1 max-w-xs">
           Select a direct chat or group from the left panel to message or start
-          a ZegoCloud call
+          a call
         </p>
       </section>
     );
@@ -204,7 +204,7 @@ export default function ChatWindow({
                 )}
 
                 <div
-                  className={`w-fit min-w-0 max-w-[65%] sm:max-w-[55%] rounded-2xl px-3 py-2 text-[13px] leading-[1.5] whitespace-pre-wrap wrap-anywhere shadow-sm ${
+                  className={`w-fit min-w-0 max-w-[65%] sm:max-w-[55%] rounded-2xl px-3 py-2 text-[13px] leading-normal whitespace-pre-wrap wrap-anywhere shadow-sm ${
                     isMine
                       ? "bg-linear-to-r from-indigo-600 to-purple-600 text-white rounded-br-xs"
                       : "bg-slate-800/90 border border-slate-700/60 text-slate-100 rounded-bl-xs"

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import axios from "axios";
-import { upload } from "@imagekit/next";
+import { upload } from "@imagekit/react";
 import api from "@/app/lib/axios";
 import type { UserProfile } from "@/app/types/user";
 
@@ -42,7 +42,7 @@ export default function EditProfileModal({ user, onClose, onUpdated }: Props) {
       let imageUrl = user.image || undefined;
 
       if (selectedFile) {
-        const { data: auth } = await api.get("/imagekit/auth");
+        const { data: auth } = await api.get("auth/imagekit");
         const uploaded = await upload({
           file: selectedFile,
           fileName: `image_${Date.now()}_${selectedFile.name}`,

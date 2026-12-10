@@ -3,6 +3,7 @@ import { registerUser, loginUser, getUserProfile, updateUserProfile } from "../c
 import { validate } from "../middleware/validation.middleware.js";
 import { registerSchema, loginSchema } from "../lib/validation.js";
 import { authMiddleware } from "../middleware/auth.middleware.js";
+import { getImageKitAuth } from "../controller/imagekit.controller.js";
 
 
 const router = Router();
@@ -22,5 +23,7 @@ router.post("/logout", authMiddleware, async (req: Request, res: Response) => {
 router.get("/profile", authMiddleware, getUserProfile);
 
 router.put("/update", authMiddleware, updateUserProfile);
+
+router.get("/imagekit", authMiddleware, getImageKitAuth);
 
 export default router;
