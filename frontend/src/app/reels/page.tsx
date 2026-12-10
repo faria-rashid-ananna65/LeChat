@@ -13,6 +13,8 @@ export default function ReelsPage() {
   const [reels, setReels] = useState<ReelItem[]>([]);
   const [currentUserId, setCurrentUserId] = useState("");
   const [loading, setLoading] = useState(true);
+  const [activeReelId, setActiveReelId] = useState<string | null>(null);
+  const [isSoundOn, setIsSoundOn] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -93,6 +95,10 @@ export default function ReelsPage() {
                 currentUserId={currentUserId}
                 onDeleted={handleReelDeleted}
                 onUpdated={handleReelUpdated}
+                isActive={activeReelId === reel.id}
+                onActive={() => setActiveReelId(reel.id)}
+                isSoundOn={isSoundOn}
+                onToggleSound={() => setIsSoundOn((prev) => !prev)}
               />
             ))}
           </div>

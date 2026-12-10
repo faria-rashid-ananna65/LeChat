@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import api from "@/app/lib/axios";
 import ReelComments from "./ReelComments";
@@ -11,6 +11,10 @@ interface Props {
   currentUserId: string;
   onDeleted: (reelId: string) => void;
   onUpdated: (updatedReel: ReelItem) => void;
+  isActive: boolean;
+  onActive: () => void;
+  isSoundOn: boolean;
+  onToggleSound: () => void;
 }
 
 export default function ReelCard({
@@ -18,15 +22,19 @@ export default function ReelCard({
   currentUserId,
   onDeleted,
   onUpdated,
+  isActive,
+  onActive,
+  isSoundOn,
+  onToggleSound,
 }: Props) {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const [isPlaying, setIsPlaying] = useState(true);
-  const [isMuted, setIsMuted] = useState(true);
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const articleRef = useRef<HTMLElement>(null);
 
   const isLiked = reel.likes.some((l) => l.userId === currentUserId);
   const isOwner = Boolean(currentUserId) && reel.userId === currentUserId;
@@ -36,22 +44,15 @@ export default function ReelCard({
       ? `${reel.video}?tr=f-mp4`
       : reel.video;
 
-   const togglePlay = () => {
+  const togglePlay = () => {
     const vid = videoRef.current;
     if (!vid) return;
 
-    if (vid.muted) {
-      vid.muted = false;
-      vid.volume = 1;
-      setIsMuted(false);
-      if (vid.paused) {
-        vid.play().then(() => setIsPlaying(true)).catch(() => {});
-      }
-      return;
-    }
-
     if (vid.paused) {
-      vid.play().then(() => setIsPlaying(true)).catch(() => {});
+      vid
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => {});
     } else {
       vid.pause();
       setIsPlaying(false);
@@ -60,17 +61,11 @@ export default function ReelCard({
 
   const toggleMute = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const vid = videoRef.current;
-    if (!vid) return;
 
-    const nextMuted = !vid.muted;
-    vid.muted = nextMuted;
-    if (!nextMuted) {
-      vid.volume = 1;
-    }
-    setIsMuted(nextMuted);
+    if (!isActive) return;
+
+    onToggleSound();
   };
-
 
   const handleToggleLike = async () => {
     if (!currentUserId) {
@@ -132,25 +127,54 @@ export default function ReelCard({
     });
   };
 
+  // Detect which reel is visible
+  useEffect(() => {
+    const element = articleRef.current;
+    if (!element) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+          onActive();
+        }
+      },
+      { threshold: 0.6 },
+    );
+
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, [onActive]);
+
+  // Play active reel, pause other reels
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.muted = !isSoundOn || !isActive;
+
+    if (isActive) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  }, [isActive, isSoundOn]);
   return (
-    <article className="relative w-full max-w-md mx-auto  h-[calc(100dvh-5rem)] md:h-[calc(100dvh-1rem)]  rounded-xl border border-slate-800/90 bg-black overflow-hidden shadow-xl flex flex-col justify-between select-none">
+    <article
+      ref={articleRef}
+      className="relative w-full max-w-md mx-auto  h-[calc(100dvh-5rem)] md:h-[calc(100dvh-1rem)]  rounded-xl border border-slate-800/90 bg-black overflow-hidden shadow-xl flex flex-col justify-between select-none"
+    >
       {/* Full-Card Background Video (Loops at 120 seconds / 2 minutes) */}
       <video
         ref={videoRef}
         src={videoSrc}
         playsInline
         loop
-        autoPlay
-        muted={isMuted}
+        muted={!isSoundOn || !isActive}
         preload="auto"
         onClick={togglePlay}
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
-        onTimeUpdate={(e) => {
-          if (e.currentTarget.currentTime >= 120) {
-            e.currentTarget.currentTime = 0;
-          }
-        }}
         className="absolute inset-0 w-full h-full object-cover bg-black cursor-pointer"
       />
 
@@ -175,7 +199,7 @@ export default function ReelCard({
       {/* Top Gradient, Mute Button & 3-Dot Menu */}
       <div className="relative z-20 flex items-center justify-between px-4 pt-4 pb-8 bg-linear-to-b from-black/70 via-black/25 to-transparent pointer-events-none">
         <span className="rounded-full bg-black/50 backdrop-blur-md border border-white/10 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-slate-200">
-          Reels • 2m
+          Reels 
         </span>
 
         <div className="flex items-center gap-2 pointer-events-auto">
@@ -183,10 +207,10 @@ export default function ReelCard({
           <button
             type="button"
             onClick={toggleMute}
-            aria-label={isMuted ? "Unmute" : "Mute"}
+            aria-label={isSoundOn ? "Mute" : "Unmute"}
             className="w-9 h-9 rounded-full bg-black/50 hover:bg-black/75 backdrop-blur-md border border-white/15 flex items-center justify-center text-white transition cursor-pointer"
           >
-            {isMuted ? (
+            {isSoundOn ? (
               <svg
                 className="w-4 h-4"
                 fill="none"
@@ -197,7 +221,7 @@ export default function ReelCard({
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"
+                  d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"
                 />
               </svg>
             ) : (
@@ -211,7 +235,7 @@ export default function ReelCard({
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"
+                  d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"
                 />
               </svg>
             )}
