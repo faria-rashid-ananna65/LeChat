@@ -1,5 +1,5 @@
 services:
-  # 1. POSTGRESQL
+
   db:
     image: postgres:16
     container_name: realtime_chat
@@ -7,7 +7,7 @@ services:
     env_file:
       - ./backend/.env
     ports:
-      - "${DB_PORT}:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     environment:
       - POSTGRES_USER=${DB_USER}
       - POSTGRES_PASSWORD=${DB_PASSWORD}
@@ -15,7 +15,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-  # 2. REDIS
+  # 2. REDIS (Private to local/internal network)
   redis:
     image: redis:7-alpine
     container_name: lechat_redis
@@ -23,9 +23,50 @@ services:
     env_file:
       - ./backend/.env
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "127.0.0.1:${REDIS_PORT:-6380}:6379"
     volumes:
       - redis_data:/data
+
+  # 3. NODE.JS BACKEND (Public API & Socket port)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: lechat_backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    ports:
+      - "${PORT:-5000}:5000"
+    environment:
+      - DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}?schema=public
+      - REDIS_URL=redis://redis:6379
+      - CLIENT_URL=http://localhost:3000
+      - PORT=5000
+    depends_on:
+      - db
+      - redis
+
+  # 4. NEXT.JS FRONTEND (Public Web UI port)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:5000/api
+        NEXT_PUBLIC_SOCKET_URL: http://localhost:5000
+        NEXT_PUBLIC_ZEGO_APP_ID: ${NEXT_PUBLIC_ZEGO_APP_ID}
+        NEXT_PUBLIC_ZEGO_SERVER_SECRET: ${NEXT_PUBLIC_ZEGO_SERVER_SECRET}
+        NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY: ${NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY}
+        NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT: ${NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT}
+    container_name: lechat_frontend
+    restart: unless-stopped
+    env_file:
+      - ./frontend/.env
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
 
 volumes:
   postgres_data:
