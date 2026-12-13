@@ -2,7 +2,6 @@ export interface PostUser {
   id: string;
   name: string;
   image?: string | null;
-  image?: string | null;
 }
 
 export interface PostComment {
