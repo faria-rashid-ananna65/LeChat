@@ -5,9 +5,9 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
-RUN npx prisma generate
+RUN node ./node_modules/prisma/build/index.js generate
 RUN npm run build
 
 EXPOSE 5000
 
-CMD ["sh", "-c", "npx prisma db push && npm start"]
+CMD ["sh", "-c", "node ./node_modules/prisma/build/index.js db push && npm start"]
