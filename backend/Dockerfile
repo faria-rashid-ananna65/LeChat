@@ -5,7 +5,7 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
-RUN node ./node_modules/prisma/build/index.js generate
+RUN DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy" node ./node_modules/prisma/build/index.js generate
 RUN npm run build
 
 EXPOSE 5000
