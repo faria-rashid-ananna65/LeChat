@@ -81,7 +81,7 @@ export default function HomePage() {
           <div className="rounded-3xl border border-slate-800 bg-slate-900/60 p-10 text-center space-y-3">
             <p className="text-sm text-slate-400">No posts yet.</p>
             <Link
-              href="/posts/create"
+              href="/create/posts"
               className="inline-block rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-xs font-semibold text-white transition"
             >
               Create the first post
