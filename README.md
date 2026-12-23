@@ -17,6 +17,11 @@
 [![Backend API](https://img.shields.io/badge/Backend%20API-Live-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://lechat-vl67.onrender.com)
 [![GitHub](https://img.shields.io/badge/GitHub-Repo-181717?style=for-the-badge&logo=github)](https://github.com/faria-rashid-ananna65/LeChat)
 
+### 🔑 Demo Account
+- **Email:** `demo1@.com`
+- **Password:** `demo@123`
+*(Note: The backend is hosted on a free tier and may take ~30–50 seconds to wake up on the first request.)*
+
 
 Website Screenshots
 ![Homepage Screenshot](./screenshots/home.png)
