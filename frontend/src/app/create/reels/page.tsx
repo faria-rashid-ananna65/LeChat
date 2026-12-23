@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import axios from "axios";
@@ -16,7 +16,13 @@ export default function CreateReelPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-    const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -51,10 +57,16 @@ export default function CreateReelPage() {
     setDuration(0);
   };
 
+  const resetForm = () => {
+    setCaption("");
+    setError("");
+    handleRemoveVideo();
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setError("");
-    setLoading("");
 
     if (!selectedVideo) {
       setError("Video is required");
@@ -70,10 +82,11 @@ export default function CreateReelPage() {
 
     try {
       const { data: authParams } = await api.get("/auth/imagekit");
+      const safeName = selectedVideo.name.replace(/[^a-zA-Z0-9._-]/g, "_");
 
       const uploadRes = await upload({
         file: selectedVideo,
-        fileName: `reel_${Date.now()}_${selectedVideo.name}`,
+        fileName: `reel_${Date.now()}_${safeName}`,
         folder: "/lechat/reels",
         publicKey: process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY!,
         signature: authParams.signature,
@@ -85,13 +98,15 @@ export default function CreateReelPage() {
         throw new Error("Video upload failed");
       }
 
+      const trimmedCaption = caption.trim();
+
       await api.post("/reels", {
         video: uploadRes.url,
-        ...(caption.trim() ? { caption: caption.trim() } : {}),
+        ...(trimmedCaption ? { caption: trimmedCaption } : {}),
       });
 
-      handleRemoveVideo();
-      router.push("/reels");
+      resetForm();
+      router.replace("/reels");
       router.refresh();
     } catch (err) {
       if (axios.isAxiosError(err)) {
@@ -111,8 +126,7 @@ export default function CreateReelPage() {
     }
   };
 
-
-    return (
+  return (
     <div className="min-h-dvh w-full bg-linear-to-br from-slate-950 via-slate-900 to-indigo-950 text-white px-4 pt-20 sm:pt-24 pb-24 md:pb-8 md:pl-24 lg:pl-64 flex items-center justify-center">
       <div className="w-full max-w-lg rounded-3xl border border-slate-800/80 bg-slate-900/85 p-6 sm:p-8 shadow-2xl backdrop-blur-md">
         <div className="flex items-center justify-between mb-6">
@@ -127,6 +141,7 @@ export default function CreateReelPage() {
 
           <Link
             href="/reels"
+            onClick={resetForm}
             className="rounded-xl border border-slate-800 bg-slate-800/60 hover:bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-300 transition"
           >
             Cancel
@@ -233,5 +248,4 @@ export default function CreateReelPage() {
       </div>
     </div>
   );
-
 }
