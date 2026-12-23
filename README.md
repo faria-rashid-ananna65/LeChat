@@ -11,7 +11,10 @@
 
 **LeChat** is a full-stack social networking and real-time communication application engineered for low-latency messaging, audio/video calling, short-form video reels, social feeds, and integrated AI assistance. Designed with production-oriented patterns including Redis caching, JWT-authenticated WebSockets, relational database transactions, schema validation, and Dockerized deployment.
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Visit%20App-f97316?style=for-the-badge)](https://le-chat-lac.vercel.app)
+## 🌐 Live Demo
+
+- **Frontend (Live App):** [https://your-frontend-url.vercel.app](https://le-chat-lac.vercel.app)
+- **Backend API:** [https://your-backend-url.onrender.com](https://lechat-vl67.onrender.com)
 [![GitHub](https://img.shields.io/badge/GitHub-Repo-181717?style=for-the-badge&logo=github)](https://github.com/faria-rashid-ananna65/LeChat)
 
 
