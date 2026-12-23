@@ -13,8 +13,8 @@
 
 ## 🌐 Live Demo
 
-- **Frontend (Live App):** [https://your-frontend-url.vercel.app](https://le-chat-lac.vercel.app)
-- **Backend API:** [https://your-backend-url.onrender.com](https://lechat-vl67.onrender.com)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Visit%20App-00C7B7?style=for-the-badge&logo=vercel&logoColor=white)](https://le-chat-lac.vercel.app)
+[![Backend API](https://img.shields.io/badge/Backend%20API-Live-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://lechat-vl67.onrender.com)
 [![GitHub](https://img.shields.io/badge/GitHub-Repo-181717?style=for-the-badge&logo=github)](https://github.com/faria-rashid-ananna65/LeChat)
 
 
