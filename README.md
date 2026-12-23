@@ -27,7 +27,7 @@ Website Screenshots
 ## ✨ Key Features
 
 - **🔐 Authentication & Security**
-  - User registration, login, logout, profile retrieval, and updates (name, username, avatar, password)
+  - User registration, login, logout, profile retrieval, and updates (name, username, image, password)
   - Password hashing with `bcryptjs` and stateless JWT authentication
   - Request payload validation with `zod`, security headers via `helmet`, and CORS configuration
 - **💬 Real-Time Messaging (1-on-1 & Group Chats)**
