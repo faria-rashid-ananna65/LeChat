@@ -54,6 +54,7 @@ export default function CreateReelPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setLoading("");
 
     if (!selectedVideo) {
       setError("Video is required");
