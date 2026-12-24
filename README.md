@@ -24,9 +24,14 @@
 
 
 Website Screenshots
-![Homepage Screenshot](./screenshots/home.png)
-![Menu & Cart](./screenshots/menu.png)
-![Admin Dashboard](./screenshots/admin.png)
+![Homepage Screenshot](./screenshot/Feed.png)
+![Registerpage Screenshot](./screenshot/Register.png)
+![Requestpage Screenshot](./screenshot/Request.png)
+![Searchpage Screenshot](./screenshot/Search.png)
+![Ai_chatpage Screenshot](./screenshot/Ai_chat.png)
+![Chatpage Screenshot](./screenshot/Chat.png)
+![Edit_profilepage Screenshot](./screenshot/Edit_profile.png)
+
 ---
 
 ## ✨ Key Features
