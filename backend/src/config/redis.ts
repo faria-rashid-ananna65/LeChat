@@ -1,4 +1,4 @@
-import Redis, { type RedisOptions } from "ioredis";
+import { Redis, type RedisOptions } from "ioredis";
 
 const baseOptions: RedisOptions = {
   maxRetriesPerRequest: 1,
@@ -22,7 +22,7 @@ const redis: Redis = redisUrl
       port: Number(process.env.REDIS_PORT) || 6379,
     });
 
-redis.on("error", (err) => {
+redis.on("error", (err: Error) => {
   console.error("[Redis] error:", err.message);
 });
 
