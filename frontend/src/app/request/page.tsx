@@ -12,6 +12,19 @@ import SuggestedUsers, {
   type SuggestedUser,
 } from "../component/SuggestedUsers";
 
+function normalizeArray<T>(payload: unknown): T[] {
+  if (Array.isArray(payload)) return payload as T[];
+  if (
+    payload &&
+    typeof payload === "object" &&
+    "data" in payload &&
+    Array.isArray((payload as { data?: unknown }).data)
+  ) {
+    return (payload as { data: T[] }).data;
+  }
+  return [];
+}
+
 export default function ConnectPage() {
   const router = useRouter();
   const [pendingRequests, setPendingRequests] = useState<FriendRequestItem[]>(
@@ -19,29 +32,71 @@ export default function ConnectPage() {
   );
   const [suggestedUsers, setSuggestedUsers] = useState<SuggestedUser[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
+
     const fetchConnections = async () => {
+      setLoading(true);
+      setError(null);
+
       try {
-        const [pendingRes, suggestRes] = await Promise.all([
+        const [pendingResult, suggestResult] = await Promise.allSettled([
           api.get("/users/friend-request/pending"),
           api.get("/users/suggest"),
         ]);
 
-        setPendingRequests(pendingRes.data);
-        setSuggestedUsers(suggestRes.data);
-      } catch (err) {
-        if (axios.isAxiosError(err) && err.response?.status === 401) {
+        if (cancelled) return;
+
+        const unauthorized = [pendingResult, suggestResult].some(
+          (res) =>
+            res.status === "rejected" &&
+            axios.isAxiosError(res.reason) &&
+            res.reason.response?.status === 401
+        );
+
+        if (unauthorized) {
           localStorage.removeItem("token");
           localStorage.removeItem("user");
-          router.push("/login");
+          document.cookie = "token=; path=/; max-age=0";
+          router.replace("/login");
+          return;
+        }
+
+        const errors: string[] = [];
+
+        if (pendingResult.status === "fulfilled") {
+          setPendingRequests(
+            normalizeArray<FriendRequestItem>(pendingResult.value.data)
+          );
+        } else {
+          errors.push("Could not load pending requests.");
+        }
+
+        if (suggestResult.status === "fulfilled") {
+          setSuggestedUsers(
+            normalizeArray<SuggestedUser>(suggestResult.value.data)
+          );
+        } else {
+          errors.push("Could not load suggested users.");
+        }
+
+        if (errors.length > 0) {
+          setError(errors.join(" "));
         }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     fetchConnections();
+
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   const handleRequestAccepted = (requestId: string) => {
@@ -55,7 +110,6 @@ export default function ConnectPage() {
   return (
     <div className="min-h-dvh w-full bg-linear-to-br from-slate-950 via-slate-900 to-indigo-950 text-white px-4 sm:px-6 pt-20 sm:pt-24 pb-24 md:pb-10 md:pl-24 lg:pl-64">
       <div className="max-w-5xl mx-auto space-y-6 sm:space-y-8">
-        {/* Page Header (Clears Fixed TopHeader on All Devices) */}
         <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
           <div>
             <div className="flex items-center gap-2.5 text-xs sm:text-sm">
@@ -77,7 +131,12 @@ export default function ConnectPage() {
           </div>
         </header>
 
-        {/* Main Responsive Grid */}
+        {error && (
+          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm text-amber-300">
+            {error}
+          </div>
+        )}
+
         {loading ? (
           <div className="py-20 flex flex-col items-center justify-center gap-3 text-xs sm:text-sm text-slate-400">
             <span className="h-6 w-6 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
@@ -85,7 +144,6 @@ export default function ConnectPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-            {/* Left / Top Column: Pending Friend Requests */}
             <div className="lg:col-span-5 xl:col-span-4">
               <PendingRequests
                 requests={pendingRequests}
@@ -93,7 +151,6 @@ export default function ConnectPage() {
               />
             </div>
 
-            {/* Right / Main Column: Suggested Users */}
             <div className="lg:col-span-7 xl:col-span-8">
               <SuggestedUsers
                 users={suggestedUsers}
